@@ -76,7 +76,7 @@
 
     /* the texts over the pictures are thickened a touch with a thin outline
        in their own colour (not the bold font): raise 0.35px for heavier */
-    #footer .foot-hl, .carousel-cap, #archive-float a, #speed-switch button {
+    #footer .foot-hl, .carousel-cap, #archive-float a {
       -webkit-text-stroke:0.35px currentColor;
       paint-order:stroke fill;
     }
@@ -339,8 +339,8 @@
 
     /* full picture view: a trackpad pinch out (zoom in) hides every text over
        the carousel; a pinch in brings it back (see FULL PICTURE VIEW in the script) */
-    #footer, #archive-float, #speed-switch { transition:opacity .45s ease; }
-    body.clean #footer, body.clean #archive-float, body.clean #speed-switch,
+    #footer, #archive-float { transition:opacity .45s ease; }
+    body.clean #footer, body.clean #archive-float,
     body.clean .thumb-bar, body.clean .carousel-cap {
       opacity:0 !important; pointer-events:none !important;
     }
@@ -465,6 +465,11 @@
       display:block; position:absolute; inset:0;
       background-size:cover; background-position:center; background-repeat:no-repeat;
     }
+    /* a video picture: plays over its poster, cropped to fill the screen the same way */
+    #m-bg video {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; object-position:center; pointer-events:none;
+    }
     body.m-static #m-thumbs {
       display:flex; gap:0;
       position:fixed; top:0; left:0; right:0;
@@ -475,16 +480,16 @@
       z-index:100;
     }
     #m-thumbs::-webkit-scrollbar { display:none; }
-    /* the thumbnails share the width of the screen, so the whole strip always
-       fits without scrolling: each one gets an equal part, never wider than
-       --m-thumb-max (when there are only a few pictures) */
+    /* each thumbnail --m-thumb-size wide, from the left: the strip can end
+       before the right edge. With many pictures they shrink, so the strip
+       never runs past the screen */
     #m-thumbs button {
-      flex:1 1 0; min-width:0; max-width:var(--m-thumb-max); display:block;
+      flex:0 1 var(--m-thumb-size); min-width:0; display:block;
       border:0; padding:0; background:none; cursor:pointer;
       opacity:1; transition:opacity 0.15s;
     }
     #m-thumbs button:focus-visible { outline:1px solid currentColor; outline-offset:1px; }
-    :root { --m-thumb-max:40px; }   /* the widest a thumbnail gets */
+    :root { --m-thumb-size:26px; }   /* a thumbnail's width */
     /* every thumbnail the same upright shape (2:3), cropped from the middle of
        its picture; change --m-thumb-ratio for another shape (e.g. 3 / 4) */
     :root { --m-thumb-ratio:2 / 3; }
@@ -619,32 +624,6 @@
       .arch-with { display:none; }   /* phones: no collaborators at all, so no entry has them and another not */
     }
 
-    /* carousel speed switch: 1 2 r on a small round dial, desktop only, at
-       the middle of the screen on the right (level with the footer), same
-       size as the footer. Only the letters, standing upright around a circle:
-       the one in use sits at the dial's left point, in the middle, nearest
-       the page; the other two above and below it toward the edge, smaller
-       and fainter. Click one, scroll over the dial or use the arrow keys to
-       turn it (see speedSwitch in the script). */
-    #speed-switch {
-      position:fixed; top:50%; right:calc(14px + env(safe-area-inset-right, 0px));
-      transform:translateY(-50%); z-index:100;
-      margin:0; width:3.4em; height:3.6em;   /* the dial, with room for the letters */
-      font-size:var(--carousel-text); line-height:1.2; color:var(--ink);   /* the same size as every text on the carousel */
-      user-select:none; -webkit-user-select:none;
-    }
-    #speed-switch button {
-      position:absolute; left:50%; top:50%; width:1.4em; height:1.2em;
-      margin:-0.6em 0 0 -0.7em;   /* centred on the dial's centre; the script moves it round */
-      font:inherit; color:inherit; background:none; border:0; padding:0;
-      text-align:center; cursor:pointer;
-      will-change:transform, opacity;
-    }
-    #speed-switch button[aria-pressed="true"] { cursor:default; }
-    #speed-switch button:focus-visible { outline:1px solid currentColor; outline-offset:-1px; }
-    @media (max-width:768px) and (hover:none) and (pointer:coarse) {
-      #speed-switch { display:none; }   /* not on mobile */
-    }
 
     /* pictures appear in order, top to bottom: each one waits, hidden,
        until it and every picture above it have loaded (see LOADING
@@ -728,7 +707,7 @@
             <span class="caption">"Algorithmic Memories" (2021) </span>
           </div>
           <div class="image-wrapper" data-device="desktop" data-project="ilsignore">
-            <img src="img/ilsignore/Ilsignore_7.jpg" loading="lazy">
+            <video class="crop-3-2" src="img/ilsignore/ilsignore_poles.mp4" poster="img/ilsignore/ilsignore_poles_poster.jpg" muted loop autoplay playsinline preload="auto"></video>
             <span class="caption">"The Gas Route" (2023) </span>
           </div>
           <div class="image-wrapper" data-device="desktop">
@@ -811,7 +790,7 @@
             <img src="img/IMG_8522.jpg" loading="lazy">
           </div> -->
           <div class="image-wrapper" data-device="mobile" data-project="ilsignore">
-            <img loading="lazy" src="img/ilsignore/Ilsignore_8.jpg">
+            <video src="img/ilsignore/ilsignore_poles_mobile.mp4" poster="img/ilsignore/ilsignore_poles_mobile_poster.jpg" muted loop playsinline preload="none"></video>
             <span class="caption">"The Gas Route" (2023) </span>
           </div>
           <div class="image-wrapper" data-device="mobile" data-project="ima">
@@ -860,15 +839,6 @@
 
 <!-- the Info button: bottom right on desktop, bottom centre on mobile -->
 <p id="archive-float"><a href="#archive" id="info-open"><span class="desktop-label">Archive and Info</span><span class="mobile-label" id="archive-mobile-label">Matteo Bettini<br>Information design and art practice</span></a></p>
-
-<!-- carousel speed (desktop only): M still, 1 the default, 2 twice as quick,
-     R speed 1 in reverse. The speeds themselves are set in SPEEDS in the script. -->
-<p id="speed-switch" role="group" aria-label="Carousel speed">
-  <!-- <button type="button" data-speed="M" aria-pressed="false" aria-label="Still">M</button> -->
-  <button type="button" data-speed="1" aria-pressed="true"  aria-label="Normal speed">1</button>
-  <button type="button" data-speed="2" aria-pressed="false" aria-label="Twice as quick">2</button>
-  <button type="button" data-speed="R" aria-pressed="false" aria-label="Reverse">r</button>
-</p>
 
 <div id="archive-view">
   <p id="arch-switch"><button type="button" data-mode="year" aria-pressed="false">Year</button> / <button type="button" data-mode="type" aria-pressed="true">Type</button></p>
@@ -1126,91 +1096,13 @@ let panelOpen = false;
 let panelToken = 0;   // bumped on every open/close, so a panel's loading stops when it's replaced
 let currentProject = null;
 
-/* carousel speeds, in pixels per second (negative runs upward), for the
-   1 2 r dial. 1 is the default: the speed the carousel always had. */
-const SPEEDS = { M: 0, 1: 30, 2: 60, R: -30 };
-const DEFAULT_SPEED = '1';
+/* carousel speed, in pixels per second (negative runs upward) */
+const SPEED = 30;
 
 let loadedH = 0;   // height of the pictures shown so far (see LOADING IN ORDER)
 const mainC = makeCarousel(carouselTrack, () => mainOneH,
-                           () => loadedH - window.innerHeight, SPEEDS[DEFAULT_SPEED]);
+                           () => loadedH - window.innerHeight, SPEED);
 
-/* 1 2 r dial (desktop only; hidden on mobile by the CSS).
-   The letters sit evenly round a circle: `rot` is how far it has turned,
-   in letters. The letter at the left point of the circle (the middle,
-   nearest the page) is the speed in use; the others, round toward the
-   edge, are smaller and fainter. The letters stay upright as it turns. */
-(function speedSwitch() {
-  const sw   = document.getElementById('speed-switch');
-  const btns = [...sw.querySelectorAll('button[data-speed]')];
-  const n    = btns.length;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let current = btns.find(b => b.dataset.speed === DEFAULT_SPEED);
-  let rot = btns.indexOf(current);
-  let anim = 0, engageTimer = 0, lastWheel = 0;
-
-  function render() {
-    const R = btns[0].offsetHeight * 1.15;        // the dial's radius: a little over a line
-    btns.forEach((b, i) => {
-      const a = (i - rot) * 2 * Math.PI / n;      // 0 = the left point
-      const x = -Math.cos(a) * R * 0.8;           // a touch narrower than tall
-      const y =  Math.sin(a) * R;
-      const front = (1 + Math.cos(a)) / 2;        // 1 at the left point, 0 at the right
-      b.style.transform = `translate(${x}px, ${y}px) scale(${0.7 + 0.3 * front})`;
-      b.style.opacity = 0.35 + 0.65 * front * front;
-    });
-  }
-
-  // turn the dial by `d` letters, easing in and settling with a small overshoot
-  function spin(d) {
-    cancelAnimationFrame(anim);
-    const from = rot, to = Math.round(rot) + d;
-    if (reduce.matches) { rot = to; render(); return 0; }
-    const dur = 320 + 90 * Math.abs(d);
-    const t0 = performance.now();
-    const ease = t => { const c = 1.4; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; };  // ease out, a touch past and back
-    (function frame(now) {
-      const t = Math.min(1, (now - t0) / dur);
-      rot = from + (to - from) * ease(t);
-      render();
-      if (t < 1) anim = requestAnimationFrame(frame);
-    })(t0);
-    return dur;
-  }
-
-  function select(btn, d) {
-    if (btn === current) return;
-    const ci = btns.indexOf(current), ti = btns.indexOf(btn);
-    if (d === undefined) { d = ((ti - ci) % n + n) % n; if (d > n / 2) d -= n; }   // the short way round
-    current = btn;
-    btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    const dur = spin(d);
-    clearTimeout(engageTimer);
-    // the drive engages as the dial settles
-    engageTimer = setTimeout(() => mainC.setSpeed(SPEEDS[btn.dataset.speed]), dur * 0.7);
-  }
-  const step = d => select(btns[((btns.indexOf(current) + d) % n + n) % n], d);
-
-  sw.addEventListener('click', e => {
-    const btn = e.target.closest('button[data-speed]');
-    if (btn) select(btn);
-  });
-  // scrolling over the dial turns it one letter at a time
-  sw.addEventListener('wheel', e => {
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel < 250 || Math.abs(e.deltaY) < 2) return;
-    lastWheel = now;
-    step(e.deltaY > 0 ? 1 : -1);
-  }, { passive: false });
-  sw.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    if (e.key === 'ArrowUp'   || e.key === 'ArrowLeft')  { e.preventDefault(); step(-1); }
-  });
-  window.addEventListener('resize', render);
-  if (document.fonts) document.fonts.ready.then(render);
-  render();
-})();
 
 let visibleWrappers = [], wrapperOffsets = [];
 // one thumbnail per picture, added as the picture itself appears, so the
@@ -1732,7 +1624,9 @@ function mStart() {
     const media = w.querySelector('img') || w.querySelector('video');
     const src = media ? (media.tagName === 'VIDEO' ? media.poster : media.getAttribute('src')) : '';
     // data-m-zoom="1.1" on a mobile picture zooms it in 10%, e.g. to hide a border in the file
-    return { src, project: w.dataset.project || '', zoom: parseFloat(w.dataset.mZoom) || 1 };
+    // a video: its poster is the thumbnail and shows until the video plays over it
+    const video = media && media.tagName === 'VIDEO' ? (media.getAttribute('src') || media.querySelector('source')?.getAttribute('src') || '') : '';
+    return { src, video, project: w.dataset.project || '', zoom: parseFloat(w.dataset.mZoom) || 1 };
   }).filter(it => it.src);
   if (!mItems.length) { reveal(); return; }
 
@@ -1769,6 +1663,7 @@ function mShow(index) {
   const it = mItems[mCurrent];
   mBg.style.backgroundImage = `url('${it.src}')`;
   mBg.style.transform = it.zoom !== 1 ? `scale(${it.zoom})` : '';
+  mVideo(it.video);
   if (it.project) prefetchProject(it.project);
   mFloatInk(it.src);
   mThumbEls.forEach((el, i) => el.classList.toggle('active', i === mCurrent));
@@ -1778,6 +1673,25 @@ function mShow(index) {
     const left = t.offsetLeft - (mThumbs.clientWidth - t.offsetWidth) / 2;
     mThumbs.scrollTo({ left, behavior: 'smooth' });
   }
+}
+
+// the one video element of the mobile picture: shown for a video picture,
+// taken away (and its download stopped) for a still one
+let mVid = null;
+function mVideo(src) {
+  if (!src) {
+    if (mVid) { mVid.pause(); mVid.removeAttribute('src'); mVid.load(); mVid.remove(); mVid = null; }
+    return;
+  }
+  if (!mVid) {
+    mVid = document.createElement('video');
+    mVid.muted = true; mVid.loop = true; mVid.playsInline = true; mVid.autoplay = true;
+    ['muted', 'loop', 'playsinline', 'autoplay'].forEach(a => mVid.setAttribute(a, ''));
+    mVid.preload = 'auto';
+    mBg.appendChild(mVid);
+  }
+  if (mVid.getAttribute('src') !== src) mVid.src = src;
+  mVid.play().catch(() => {});
 }
 
 /* "Archive and Info" turns black when the picture behind it is light
