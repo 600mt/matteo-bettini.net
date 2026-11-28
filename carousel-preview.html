@@ -378,6 +378,9 @@ function splice(html, region) {
 /* ── loading ────────────────────────────────────────────────────── */
 
 function load(html, label) {
+  // a page served by VS Code's Live Server comes with its reload script
+  // added; take it out so Save never writes it into index.html
+  html = html.replace(/<!-- Code injected by live-server -->\s*<script>[\s\S]*?<\/script>\s*/g, '');
   try {
     const { list, region } = parse(html);
     items = list; loadedText = html; loadedRegion = region;
