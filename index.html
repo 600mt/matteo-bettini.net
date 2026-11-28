@@ -1287,7 +1287,7 @@ function openPanel(projectId) {
   currentProject = projectId;
   document.body.classList.add('panel-open');
 
-  // give this project its own address: 600mt.com/#<key>
+  // give this project its own address: matteo-bettini.com/#<key>
   if (('#' + projectId) !== location.hash) {
     history.replaceState(null, '', '#' + projectId);
   }
@@ -1317,7 +1317,7 @@ sideDesc.addEventListener('click', e => {
   if (key && PROJECTS[key]) { sideClip.scrollTop = 0; openPanel(key); }
 });
 
-/* ── URL routing: 600mt.com/#<key> opens a project directly ────
+/* ── URL routing: matteo-bettini.com/#<key> opens a project directly ────
    Reflects the open project in the address bar (see openPanel /
    closePanel) and reacts to a hash present on load or changed via
    the browser's back/forward buttons. */
@@ -1629,7 +1629,7 @@ function reveal() {
   revealed = true;
   requestAnimationFrame(step);
   document.body.classList.add('ready');
-  syncPanelToHash();       // deep link: 600mt.com/#<key> opens that project
+  syncPanelToHash();       // deep link: matteo-bettini.com/#<key> opens that project
 }
 
 /* ── MOBILE CAROUSEL (from index-static.html) ─────────────────
