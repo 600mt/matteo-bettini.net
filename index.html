@@ -33,6 +33,13 @@
     .carousel-track video { width:100%; height:auto; display:block; pointer-events:none; min-height:0; vertical-align:top; }
     /* a 16:9 clip shown in the 3:2 shape of the carousel pictures: cropped from the middle,
        no re-encoding (object-position moves the crop, e.g. 30% 50% to keep more of the left) */
+    /* a video is shown only while it actually plays (see VIDEOS WITHOUT A PLAY
+       BUTTON in the script): a browser that won't autoplay it (Firefox on
+       Android, iPhones in Low Power Mode…) would otherwise draw its own play
+       button over it. Until then its poster shows behind it. */
+    video:not(.v-on) { visibility:hidden; }
+    video::-webkit-media-controls, video::-webkit-media-controls-start-playback-button,
+    video::-webkit-media-controls-overlay-play-button { display:none !important; -webkit-appearance:none; }
     .carousel-track video.crop-3-2 { aspect-ratio:3 / 2; object-fit:cover; object-position:50% 50%; }
 
     .image-wrapper { position:relative; width:100%; font-size:0; }
@@ -1478,6 +1485,29 @@ document.addEventListener('contextmenu', e => {
   e.preventDefault();
 });
 document.addEventListener('dragstart',   e => e.preventDefault());
+
+/* ── VIDEOS WITHOUT A PLAY BUTTON ──────────────────────────────
+   Every video on the page is hidden (CSS: video:not(.v-on)) until it
+   plays, and hidden again when it stops, so no browser ever shows its play
+   button over it. Its poster stays visible behind it: on the carousel
+   picture's frame, on the mobile background. A browser that refused to
+   autoplay gets another try at the first touch or click. */
+document.addEventListener('playing', e => { if (e.target.tagName === 'VIDEO') e.target.classList.add('v-on'); }, true);
+['pause', 'emptied', 'ended'].forEach(t => document.addEventListener(t, e => {
+  if (e.target.tagName === 'VIDEO') e.target.classList.remove('v-on');
+}, true));
+imageList.querySelectorAll('video[poster]').forEach(v => {
+  const w = v.closest('.image-wrapper');
+  if (w) w.style.background = `url('${v.getAttribute('poster')}') center / cover no-repeat`;
+});
+function retryVideos() {
+  document.querySelectorAll('video').forEach(v => {
+    const r = v.getBoundingClientRect();   // only the ones on screen
+    if (v.paused && v.autoplay && v.getAttribute('src') && r.height > 0 && r.bottom > 0 && r.top < innerHeight)
+      v.play().catch(() => {});
+  });
+}
+['touchend', 'click'].forEach(t => document.addEventListener(t, retryVideos, { passive: true }));
 
 const videoObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
