@@ -18,7 +18,10 @@
      carousel pictures) or show it again. That is `hidden: true` in
      projects-data.js, which Save writes too (or downloads). The Panels
      button switches all project side panels off / on for the whole site
-     (window.PROJECT_PANELS in projects-data.js), saved the same way. -->
+     (window.PROJECT_PANELS in projects-data.js), saved the same way.
+     ① on a desktop picture: whether it may be the first one of the carousel
+     (data-first="no" = never: too light under the white texts at the top or
+     bottom of the screen). A "light under text" tag suggests which ones. -->
 <script src="projects-data.js"></script>
 <style>
   :root {
@@ -116,6 +119,8 @@
   .projbar button .eye { font-size:11px; }
   .projbar button.changed { box-shadow:0 0 0 1px var(--warn); }
   .item.phid { opacity:.3; }
+  .tools button.first-no { background:#6b2f2f; }
+  .tag.warn { color:var(--warn); border-color:#5e4b2a; }
   .item.phid .media::after { content:'project hidden'; position:absolute; left:4px; bottom:4px; font-size:10.5px; padding:0 5px;
                              border-radius:4px; background:rgba(110,40,40,.85); color:#fff; pointer-events:none; }
 
@@ -316,6 +321,7 @@ function parse(html) {
       poster: isVideo ? media.getAttribute('poster') || '' : '',
       device: el.dataset.device || 'both',
       project: el.dataset.project || '',
+      first: el.dataset.first !== 'no',
       caption: (el.querySelector('.caption')?.textContent || '').trim(),
       html: el.outerHTML,
     };
@@ -337,6 +343,7 @@ function itemHTML(it) {
   }
   if (it.device === 'both') el.removeAttribute('data-device'); else el.setAttribute('data-device', it.device);
   if (it.project) el.setAttribute('data-project', it.project); else el.removeAttribute('data-project');
+  if (it.first === false && it.device !== 'mobile') el.setAttribute('data-first', 'no'); else el.removeAttribute('data-first');
 
   let m = el.querySelector('img, video');
   const wantVideo = isVideoSrc(it.src);
@@ -648,14 +655,17 @@ function remove(id) {
 
 /* ── drawing ────────────────────────────────────────────────────── */
 
-const tools = it => `<div class="tools">
+const tools = (it, desk) => `<div class="tools">${desk ? `
+  <button type="button" data-act="first" class="${it.first === false ? 'first-no' : ''}" title="${it.first === false
+    ? 'Never the first picture of the carousel — click to allow it'
+    : 'Can be the first picture of the carousel (random start) — click to never start with it'}">①</button>` : ''}
   <button type="button" data-act="edit" title="Edit: swap the picture, project, caption">✎</button>
   <button type="button" data-act="hide" title="${it.off ? 'Show again' : 'Hide (comment out)'}">${it.off ? '◑' : '◐'}</button>
   <button type="button" data-act="add" title="Add a picture after this one">＋</button>
   <button type="button" data-act="del" class="del" title="Remove">×</button></div>`;
 
 function info(it) {
-  return `<span><span class="file">${esc(it.src || '(no media)')}</span>${it.device === 'both' ? '<span class="tag">both</span>' : ''}${isVideoSrc(it.src) ? '<span class="tag">video</span>' : ''}${it.off ? '<span class="tag">commented out</span>' : ''}</span>
+  return `<span><span class="file">${esc(it.src || '(no media)')}</span>${it.device === 'both' ? '<span class="tag">both</span>' : ''}${isVideoSrc(it.src) ? '<span class="tag">video</span>' : ''}${it.off ? '<span class="tag">commented out</span>' : ''}${it.first === false && it.device !== 'mobile' ? '<span class="tag">never first</span>' : ''}<span class="light-tag"></span></span>
     <span class="proj">${it.project ? '→ ' + esc(it.project) : '<span class="line">no project (not clickable)</span>'}</span>
     <span class="cap">${esc(it.caption) || '<span class="line">no caption</span>'}${it.line && !dirty ? ` <span class="line">· index.html:${it.line}</span>` : ''}</span>`;
 }
@@ -677,11 +687,11 @@ function render() {
     ? `<div class="strip${stripInfo ? '' : ' no-info'}" style="--strip-w:${stripW}px">${forDesk.map(it => {
         const n = live(it) ? ++d : '–';
         return `<div ${attrs(it, 'desk')} title="${esc(`${n}. ${it.src}${it.project ? ' → ' + it.project : ''}${it.caption ? '\n' + it.caption : ''}`)}">
-          <div class="media">${mediaTag(it)}<span class="num">${n}</span>${tools(it)}</div>
+          <div class="media">${mediaTag(it)}<span class="num">${n}</span>${tools(it, true)}</div>
           <div class="info meta">${info(it)}</div></div>`;
       }).join('')}</div>`
     : forDesk.map(it => `<div ${attrs(it, 'desk', 'card ')}>
-        <div class="media">${mediaTag(it)}<span class="num">${live(it) ? ++d : '–'}</span>${tools(it)}</div>
+        <div class="media">${mediaTag(it)}<span class="num">${live(it) ? ++d : '–'}</span>${tools(it, true)}</div>
         <div class="meta">${info(it)}</div></div>`).join('');
 
   const keys = [...new Set([...Object.keys(projData), ...items.map(i => i.project).filter(Boolean)])];
@@ -734,6 +744,19 @@ function render() {
     out.querySelector('.strip').classList.toggle('no-info', !stripInfo);
   };
 
+  // desktop pictures too light under the white texts to start the carousel
+  out.querySelectorAll('.item[data-sec="desk"]').forEach(el => {
+    const it = byId(el.dataset.id);
+    if (!it || it.first === false || !el.dataset.src) return;
+    const probe = new Image();
+    probe.onload = () => {
+      const why = lightUnderText(probe, /crop-3-2/.test(it.html || ''));
+      const tag = el.querySelector('.light-tag');
+      if (why && tag) tag.innerHTML = `<span class="tag warn" title="On a 1440×900 screen, the white text over this picture would sit on a light area (${why}). Click ① to never start the carousel with it.">light under text: ${why}</span>`;
+    };
+    probe.src = el.dataset.src;
+  });
+
   // mark pictures whose file is not there
   out.querySelectorAll('.item').forEach(el => {
     if (!el.dataset.src) return;
@@ -741,6 +764,35 @@ function render() {
     probe.onerror = () => el.classList.add('missing');
     probe.src = el.dataset.src;
   });
+}
+
+/* Is the picture light right under the site's white texts when it is the
+   first one, on a 1440×900 screen? The top-right contact lines, and the
+   bottom caption + "Archive and Info" (only when both are light). A band
+   counts as light when ≥ 80% of it is brighter than 75%. Returns what is
+   light ('top', 'bottom', 'top + bottom') or ''. Pictures read from disk
+   can't be measured (the browser forbids it): then nothing is said. */
+function lightUnderText(img, crop32) {
+  try {
+    const W = 360, H = 225;   // the screen, at a quarter
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    const ph = Math.round(crop32 ? W * 2 / 3 : W * nh / nw);
+    const c = document.createElement('canvas'); c.width = W; c.height = ph;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    if (crop32) { const sh = nw * 2 / 3; x.drawImage(img, 0, (nh - sh) / 2, nw, sh, 0, 0, W, ph); }
+    else x.drawImage(img, 0, 0, W, ph);
+    const light = (x0, y0, x1, y1) => {
+      y1 = Math.min(y1, ph); if (y0 >= y1) return false;
+      const d = x.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      let n = 0, l = 0;
+      for (let i = 0; i < d.length; i += 4, n++)
+        if ((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255 > 0.75) l++;
+      return l / n >= 0.8;
+    };
+    const top = light(W * .5, 2, W * .85, 23);
+    const bottom = light(0, H - 13, W * .3, H - 3) && light(W * .5, H - 13, W * .65, H - 3);
+    return [top && 'top', bottom && 'bottom'].filter(Boolean).join(' + ');
+  } catch (_) { return ''; }
 }
 
 /* ── clicks and dragging on the lists ───────────────────────────── */
@@ -755,6 +807,7 @@ out.addEventListener('click', e => {
   const el = b.closest('.item'), it = byId(el.dataset.id);
   const act = b.dataset.act;
   if (act === 'edit') openDialog({ id: it.id });
+  if (act === 'first') return change(() => { it.first = it.first === false; });
   if (act === 'hide') {
     change(() => { it.off = !it.off; });
     if (it.off && !showOff.checked) { showOff.checked = true; render(); }
