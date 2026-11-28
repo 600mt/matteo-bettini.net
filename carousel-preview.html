@@ -391,10 +391,20 @@ function load(html, label) {
   } catch (e) { fail(e.message); }
 }
 function fail(why) {
+  // opened straight from disk: the browser won't let the page read the
+  // other files until the site folder is connected (once per session)
+  if (location.protocol === 'file:' && 'showDirectoryPicker' in window && !dir) {
+    badge.textContent = 'not connected'; badge.className = 'src';
+    out.className = 'msg';
+    out.innerHTML = `<p>Opened from disk, so the browser needs your permission to read the site folder.</p>
+      <p><button class="btn primary" id="startConnect">${esc($('connect').textContent)}</button></p>
+      <p class="line">Once per browser session. (Or open it through VS Code’s Live Server: then it loads by itself.)</p>`;
+    $('startConnect').onclick = () => $('connect').click();
+    return;
+  }
   badge.textContent = 'not loaded'; badge.className = 'src err';
   out.className = 'msg';
   out.innerHTML = `Could not read index.html (${esc(why)}).<br><br>
-    Browsers often block reading files when the page is opened straight from disk.
     Click <b>Connect folder</b> (Chrome / Edge) and pick the site folder, or <b>Open index.html…</b>,
     or serve the folder (e.g. VS Code “Live Server”).`;
 }
