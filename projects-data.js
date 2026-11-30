@@ -77,6 +77,7 @@ window.PROJECTS = {
   },
 
   'agreat': {
+    hidden: true,   // left out of the site, with its carousel pictures
     title: 'A great place for a ride',
     meta: ['2023'],
     content: [
@@ -257,6 +258,7 @@ window.PROJECTS = {
   },
 
   'algo': {
+    hidden: true,   // left out of the site, with its carousel pictures
     title: 'Algorithmic Memories',
     meta: ['2021'],
     content: [

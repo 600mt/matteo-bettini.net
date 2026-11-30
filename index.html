@@ -68,6 +68,13 @@
     /* on a desktop whose browser window fills the whole screen (or nearly),
        the same texts are visibly bigger (see fullWindow in the script) */
     :root.full-window { --carousel-text:clamp(0.9rem, 0.95vw, 2.2rem); }
+    /* desktop (anything that isn't a phone): about 15% smaller than the
+       above. Change 0.85 to resize every text of the main view at once. */
+    @media (hover:hover), (pointer:fine), (min-width:769px) {
+      :root, :root.full-window { --desk-text-scale:0.85; }
+      :root { --carousel-text:calc(clamp(0.7rem, 0.72vw, 1.7rem) * var(--desk-text-scale)); }
+      :root.full-window { --carousel-text:calc(clamp(0.9rem, 0.95vw, 2.2rem) * var(--desk-text-scale)); }
+    }
     /* the footer at the top (desktop) a step bigger than the other texts on
        the carousel; it grows with them. Raise 1.35 for bigger. */
     :root { --footer-text:calc(var(--carousel-text) * 1.35); }
@@ -195,7 +202,7 @@
     body.panel-open .side-panel { width:calc(50vw - var(--panel-gap)); }   /* the same width as the archive panel */
     /* the archive and the project panel: slightly rounded on their open
        (left) side; the right side runs off the screen edge */
-    .side-panel, #archive-view { border-radius:7px; }   /* corners softly rounded */
+    .side-panel, #archive-view { border-radius:0; }   /* square corners */
     .side-panel { color:var(--ink-on-white); }   /* the archive's blue */
 
     /* native-scroll column: text then images */
@@ -599,10 +606,10 @@
          closes it when tapped, and so does a swipe down from its top */
       #archive-view {
         display:block; visibility:hidden;
-        /* floating a little in from the edges, corners just barely rounded */
+        /* floating a little in from the edges, square corners */
         top:auto; bottom:calc(var(--panel-gap) + env(safe-area-inset-bottom, 0px)); left:var(--panel-gap); right:var(--panel-gap);
         width:auto; height:80vh; height:80dvh;
-        border-radius:7px;
+        border-radius:0;
         overscroll-behavior:contain;   /* no rubber-band bounce fighting the pull-down */
         transform:translateY(calc(100% + 30px));   /* fully below the screen when closed */
         transition:transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s linear .32s;
@@ -714,7 +721,7 @@
             <span class="caption">"Algorithmic Memories" (2021) </span>
           </div>
           <div class="image-wrapper" data-device="desktop" data-project="ilsignore">
-            <video class="crop-3-2" src="img/ilsignore/ilsignore_poles.mp4" poster="img/ilsignore/ilsignore_poles_poster.jpg" muted loop autoplay playsinline preload="auto"></video>
+            <video class="crop-3-2" src="img/ilsignore/ilsignore_poles.mp4" poster="img/ilsignore/ilsignore_poles_poster.jpg" muted="" loop="" autoplay="" playsinline="" preload="auto"></video>
             <span class="caption">"The Gas Route" (2023) </span>
           </div>
           <div class="image-wrapper" data-device="desktop">
@@ -797,7 +804,7 @@
             <img src="img/IMG_8522.jpg" loading="lazy">
           </div> -->
           <div class="image-wrapper" data-device="mobile" data-project="ilsignore">
-            <video src="img/ilsignore/ilsignore_poles_mobile.mp4" poster="img/ilsignore/ilsignore_poles_mobile_poster.jpg" muted loop playsinline preload="none"></video>
+            <video src="img/ilsignore/ilsignore_poles_mobile.mp4" poster="img/ilsignore/ilsignore_poles_mobile_poster.jpg" muted="" loop="" playsinline="" preload="none"></video>
             <span class="caption">"The Gas Route" (2023) </span>
           </div>
           <div class="image-wrapper" data-device="mobile" data-project="ima">
