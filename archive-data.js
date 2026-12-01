@@ -39,7 +39,7 @@ window.ARCHIVE = [
   { type:'graphic-design', name:'A Cartography in 25 Movements', year:'2025', location:'', details:'Studio Folder', link:'https://www.studiofolder.it/a-cartography-in-25-movements/', role:'Art Direction, Data Visualisation' },
   { type:'graphic-design', name:'Trésors sauvés de Gaza', year:'2025', location:'', details:'Studio Folder', link:'https://www.studiofolder.it/tresors-sauves-de-gaza-5000-ans-dhistoire/', role:'Graphic Design' },
   { type:'graphic-design', name:'Fragments of Democracy II', year:'2025', location:'', details:'Studio Folder', link:'https://www.studiofolder.it/fragments-of-democracy-ii/', role:'Art Direction, Data Visualisation' },
-  { type:'web-site', name:'Tracking-IT, New Italian geographies of logistics', year:'2025', location:'', details:'DIST, Politecnico di Torino', link:'' },
+  { type:'web-site', name:'Tracking-IT, New Italian geographies of logistics', year:'2025', location:'', details:'DIST, Politecnico di Torino. Collaborator: Federico Poni', link:'' },
   { type:'lecture', name:'Data Fragments', year:'2024', month:11, location:'Mendrisio, CH', details:'SUPSI. Collaborator: Studio Folder', link:'' },
   { type:'workshop', name:'Ultra Paesaggio Continuo: Laboratorio di immagini in movimento', year:'2024', month:10, location:'Treviso, IT', details:'Lost APS. Collaborator: 4kHD', link:'' },
   { type:'exhibition', name:'All in! Re-Designing Democracy', year:'2024', month:5, location:'Bonn, DE', details:'Bundeskunsthalle. Collaborator: Studio Folder', link:'' },
