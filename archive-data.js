@@ -18,7 +18,7 @@ window.ARCHIVE = [
   { type:'presentation', name:'Gathering stones in a circle', year:'2026', month:12, location:'Rotterdam, NL', details:'Nieuwe Instituut', link:'', phrase:'roundtable at' },
   { type:'residency', name:'As-Built', year:'2026', month:11, location:'Timișoara, RO', details:'FABER. Collaborator: Sonia Górecka', link:'', showInAll:false },
   { type:'graphic-design', name:'Graduation Catalogue 2026', year:'2026', month:9, location:'', details:'Design Academy Eindhoven', link:'https://designacademy.nl/page/10710/gs2026-catalogue', role:'Graphic Design' },
-  { type:'exhibition', name:'Systems of Support', year:'2026', month:9, location:'Rotterdam, NL', details:'IABR. Collaborator: Studio Folder', link:'https://iabr.nl/en' },
+  { type:'exhibition', name:'Systems of Support', year:'2026', month:9, location:'Rotterdam, NL', details:'International Architecture Biennale Rotterdam. Collaborator: Studio Folder', link:'https://iabr.nl/en' },
   { type:'exhibition', name:'-1 DEMO', year:'2026', month:7, location:'Rotterdam, NL', details:'Nieuwe Instituut. Collaborator: Sonia Gorecka', link:'' },
   { type:'presentation', name:'New Approaches to Critical Geovisualisation', year:'2026', month:6, location:'Halle, DE', details:'Burg Halle', link:'https://www.burg-halle.de/artikel/a/neue-ansaetze-kritischer-geovisualisierung-2026' },
   { type:'workshop', name:'JPG Investigation Unit', year:'2026', month:3, location:'Milan, IT', details:'Accademia Aldo Galli', link:'' },
