@@ -40,7 +40,7 @@
     video:not(.v-on) { visibility:hidden; }
     video::-webkit-media-controls, video::-webkit-media-controls-start-playback-button,
     video::-webkit-media-controls-overlay-play-button { display:none !important; -webkit-appearance:none; }
-    .carousel-track video.crop-3-2 { aspect-ratio:3 / 2; object-fit:cover; object-position:50% 50%; }
+    .carousel-track video.crop-3-2, .carousel-track img.crop-3-2 { aspect-ratio:3 / 2; object-fit:cover; object-position:50% 50%; }
 
     .image-wrapper { position:relative; width:100%; font-size:0; }
     .image-wrapper.has-project { cursor:pointer; }
@@ -481,7 +481,7 @@
       background-size:cover; background-position:center; background-repeat:no-repeat;
     }
     /* a video picture: plays over its poster, cropped to fill the screen the same way */
-    #m-bg video {
+    #m-bg video, #m-bg img.m-anim {
       position:absolute; inset:0; width:100%; height:100%;
       object-fit:cover; object-position:center; pointer-events:none;
     }
@@ -934,6 +934,21 @@ function projectBlocks(p) {
 }
 
 const IS_VIDEO = /\.(mp4|webm|mov)(\?|#|$)/i;   // project media that is a clip, not a picture
+// Firefox on iPhone opens every <video> that starts playing in its full-screen
+// player, whatever the page asks (Mozilla bug 2013541). There, no video is ever
+// started: each clip shows as an animated picture instead, <name>_anim.webp next
+// to it (made from the clip; it loops silently like a gif), or else its still
+// <name>_poster.jpg.
+const NO_INLINE_VIDEO = /FxiOS/.test(navigator.userAgent);
+const animOf   = src => src.replace(/\.[^.\/]+$/, '_anim.webp');
+const posterOf = src => src.replace(/\.[^.\/]+$/, '_poster.jpg');
+if (NO_INLINE_VIDEO) imageList.querySelectorAll('video').forEach(v => {
+  const src = v.getAttribute('src'), img = document.createElement('img');
+  img.className = v.className;
+  img.addEventListener('error', () => { if (!img.src.endsWith('_poster.jpg')) img.src = v.getAttribute('poster') || posterOf(src); }, { once: true });
+  img.src = animOf(src);
+  v.replaceWith(img);
+});
 
 function projectImages(p) {
   return projectBlocks(p).filter(b => b.type === 'image');
@@ -1250,7 +1265,14 @@ function openPanel(projectId) {
     const fig = document.createElement('div');
     fig.className = 'side-img';
 
-    if (IS_VIDEO.test(src)) {
+    if (IS_VIDEO.test(src) && NO_INLINE_VIDEO) {
+      const img = document.createElement('img');
+      img.decoding = 'async';
+      img.draggable = false;
+      img.dataset.src = animOf(src);
+      img.addEventListener('error', () => { if (!img.src.endsWith('_poster.jpg')) img.src = posterOf(src); }, { once: true });
+      fig.appendChild(img);
+    } else if (IS_VIDEO.test(src)) {
       // a clip (.mp4 / .webm / .mov): plays by itself, silent and looping, like a gif
       const video = document.createElement('video');
       video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
@@ -1259,7 +1281,7 @@ function openPanel(projectId) {
       video.src = src;
       // its first frame (<name>_poster.jpg next to it) shows in its place until it
       // really plays: the video itself stays hidden till then (VIDEOS WITHOUT A PLAY BUTTON)
-      fig.style.background = `url('${src.replace(/\.[^.\/]+$/, '_poster.jpg')}') top / 100% auto no-repeat`;
+      fig.style.background = `url('${posterOf(src)}') top / 100% auto no-repeat`;
       fig.appendChild(video);
     } else {
       const img = document.createElement('img');
@@ -1738,7 +1760,18 @@ function mShow(index) {
 // the one video element of the mobile picture: shown for a video picture,
 // taken away (and its download stopped) for a still one
 let mVid = null;
+let mAnim = null;   // Firefox on iPhone: the clip as an animated picture (see NO_INLINE_VIDEO)
 function mVideo(src) {
+  if (NO_INLINE_VIDEO) {
+    if (!src) { if (mAnim) { mAnim.remove(); mAnim = null; } return; }
+    if (!mAnim) { mAnim = document.createElement('img'); mAnim.className = 'm-anim'; mBg.appendChild(mAnim); }
+    if (mAnim.dataset.clip !== src) {
+      mAnim.dataset.clip = src;
+      mAnim.onerror = () => { mAnim.onerror = null; mAnim.src = posterOf(src); };
+      mAnim.src = animOf(src);
+    }
+    return;
+  }
   if (!src) {
     if (mVid) { mVid.pause(); mVid.removeAttribute('src'); mVid.load(); mVid.remove(); mVid = null; }
     return;

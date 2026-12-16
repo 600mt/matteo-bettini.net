@@ -20,7 +20,7 @@ window.PROJECTS = {
     meta: ['Dutch Design Week 2026', 'In collaboration with Sonia Górecka', '2026'],
     content: [
       { text: 'As alumni of the Bachelor’s and Master’s programmes ourselves, we tried to capture a flavour of the weird totality of being a student. Each graduate creates their own story, assembling a small world of references and associations.\n\nThe design draws inspiration from the long tradition of turning stories into books and the centuries-old craft of bookmaking. We repeatedly returned to the book as an object and an artefact: passed from hand to hand, carried around, misplaced, found again.\n\nThe book features five ribbon bookmarks; brief 45-degree annotations in the corners of pages, referencing the habit of folding the corner of a page to mark something special; and a series of digitally designed ornaments that reference classical book ornaments.' },
-      'img/dae-catalogue/dae_4.jpg',
+      'img/dae-catalogue/dae_4_clean.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-07.jpg',
       'img/dae-catalogue/DSC05406light.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-08.jpg',
@@ -31,7 +31,7 @@ window.PROJECTS = {
     // generated from content:
     body: 'As alumni of the Bachelor’s and Master’s programmes ourselves, we tried to capture a flavour of the weird totality of being a student. Each graduate creates their own story, assembling a small world of references and associations.\n\nThe design draws inspiration from the long tradition of turning stories into books and the centuries-old craft of bookmaking. We repeatedly returned to the book as an object and an artefact: passed from hand to hand, carried around, misplaced, found again.\n\nThe book features five ribbon bookmarks; brief 45-degree annotations in the corners of pages, referencing the habit of folding the corner of a page to mark something special; and a series of digitally designed ornaments that reference classical book ornaments.',
     images: [
-      'img/dae-catalogue/dae_4.jpg',
+      'img/dae-catalogue/dae_4_clean.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-07.jpg',
       'img/dae-catalogue/DSC05406light.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-08.jpg',
