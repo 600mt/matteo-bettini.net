@@ -24,7 +24,6 @@ window.PROJECTS = {
       'img/dae-catalogue/Instagram_post_Catalogie-07.jpg',
       'img/dae-catalogue/DSC05406light.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-08.jpg',
-      'img/dae-catalogue/dae_1.jpg',
       'img/dae-catalogue/DSC05392light.jpg',
       'img/dae-catalogue/dae_7.jpg',
     ],
@@ -35,7 +34,6 @@ window.PROJECTS = {
       'img/dae-catalogue/Instagram_post_Catalogie-07.jpg',
       'img/dae-catalogue/DSC05406light.jpg',
       'img/dae-catalogue/Instagram_post_Catalogie-08.jpg',
-      'img/dae-catalogue/dae_1.jpg',
       'img/dae-catalogue/DSC05392light.jpg',
       'img/dae-catalogue/dae_7.jpg',
     ],
@@ -50,7 +48,7 @@ window.PROJECTS = {
       { text: 'Microscopic images examine the granite at a crystalline scale. The work reflects on the parallel between cutting stone for extraction and cutting it for observation, considering seeing and measuring as preconditions for different forms of value production. While one produces material value and the other scientific knowledge, both transform the stone through acts of division. Rather than recovering the lost landmark, "Viewing Conditions" proposes another image of it, treating the stone as an optical interface through which its hidden structures become visible.' },
       'img/viewing-conditions/viewingconditions_8.jpg',
       'img/viewing-conditions/viewingconditions_13.jpg',
-      'img/viewing-conditions/viewingconditions_10.jpg',
+      { src: 'img/viewing-conditions/viewingconditions_10.jpg', caption: 'Stills from "Viewing Conditions" video installation, (Matteo Bettini and Sonia Górecka, 2026).' },
       { text: '"Viewing Conditions" was developed during Nieuwe Instituut\'s -1 residency in spring 2026. It is part of "22.86 × 11.43 × 11.43", a larger initiative by the two practitioners investigating the relation between image production and earth extraction. You can read more about the project <a href="https://22x11x11.info">here</a>.' },
     ],
     related: ['22x11x11'],
@@ -59,7 +57,7 @@ window.PROJECTS = {
     images: [
       'img/viewing-conditions/viewingconditions_8.jpg',
       'img/viewing-conditions/viewingconditions_13.jpg',
-      'img/viewing-conditions/viewingconditions_10.jpg',
+      { src: 'img/viewing-conditions/viewingconditions_10.jpg', caption: 'Stills from "Viewing Conditions" video installation, (Matteo Bettini and Sonia Górecka, 2026).' },
     ],
   },
 
@@ -72,7 +70,7 @@ window.PROJECTS = {
       { text: 'Aluminium pipes, survey markers, and improvised measuring tools: precise, directional, indifferent to terrain. They pin fragments of paper to the floor, each scrap pointing to its smallest coloured spot, and towards a place presumed to lie exactly beneath it. The installation repurposes research and knowledge gathered in 2023, when Matteo Bettini travelled for several weeks along a natural gas pipeline in Europe (<a href="https://matteo-bettini.com/#gas-route">The Gas Route</a>), following the poles that mark its buried route: cartographic remnants left behind so that mapmakers could relocate what had first been drawn on paper. The path stretched roughly the distance between his home country and the one where he now lives.' },
       { text: 'The work belongs to a longer inquiry into geographical accuracy, infrastructure, and invisibility. Pipelines transformed transport by moving matter underground, beyond weather, terrain, and human labour. Unlike trains, they carry only things, never people: a frictionless system built for speed and efficiency. Early resistance from transport workers even forced companies to bury the infrastructure, hiding the movement of matter from sight. Today these vast underground networks remain visible only through scattered stakes and coded markers, unreadable to most. Cutting across mountains, rivers, and cities in straight lines, pipelines follow the logic of the map rather than the ground itself. What they leave behind is purely cartographic: coordinates, symbols, traces. The poles become physical fragments of the map, ruins of the drawing that came before the landscape.' },
       'img/shadow-circuits/mam_2.jpg',
-      'img/shadow-circuits/mam_3.jpg',
+      { src: 'img/shadow-circuits/mam_3.jpg', caption: 'Exhbition view from "Shadow Circuits" at MaMA, Rotterdam (Matteo Bettini, 2026).' },
       { text: '"I was sure I would find it here" was shown at MaMA Rotterdam from March to May 2026, as part of the group exhibition "Shadow Circuits", curated by Ruby Reding.' },
     ],
     related: ['gas-route', 'ilsignore'],
@@ -80,7 +78,7 @@ window.PROJECTS = {
     body: 'I was sure I would find it here, or at least there.\nInstead, it was only a drawing, visible in fragments and larger than the Earth itself.\n\n"Pipelines [...] made travel faster, cheaper, and completely unaffected by local interference: no slope, mud, or snow would stop the movement of matter. Its location would be neutralized and flattened into departure and arrival; the human body that once carried the matter would never grow tired again."\n\nAluminium pipes, survey markers, and improvised measuring tools: precise, directional, indifferent to terrain. They pin fragments of paper to the floor, each scrap pointing to its smallest coloured spot, and towards a place presumed to lie exactly beneath it. The installation repurposes research and knowledge gathered in 2023, when Matteo Bettini travelled for several weeks along a natural gas pipeline in Europe (<a href="https://matteo-bettini.com/#gas-route">The Gas Route</a>), following the poles that mark its buried route: cartographic remnants left behind so that mapmakers could relocate what had first been drawn on paper. The path stretched roughly the distance between his home country and the one where he now lives.\n\nThe work belongs to a longer inquiry into geographical accuracy, infrastructure, and invisibility. Pipelines transformed transport by moving matter underground, beyond weather, terrain, and human labour. Unlike trains, they carry only things, never people: a frictionless system built for speed and efficiency. Early resistance from transport workers even forced companies to bury the infrastructure, hiding the movement of matter from sight. Today these vast underground networks remain visible only through scattered stakes and coded markers, unreadable to most. Cutting across mountains, rivers, and cities in straight lines, pipelines follow the logic of the map rather than the ground itself. What they leave behind is purely cartographic: coordinates, symbols, traces. The poles become physical fragments of the map, ruins of the drawing that came before the landscape.\n\n"I was sure I would find it here" was shown at MaMA Rotterdam from March to May 2026, as part of the group exhibition "Shadow Circuits", curated by Ruby Reding.',
     images: [
       'img/shadow-circuits/mam_2.jpg',
-      'img/shadow-circuits/mam_3.jpg',
+      { src: 'img/shadow-circuits/mam_3.jpg', caption: 'Exhbition view from "Shadow Circuits" at MaMA, Rotterdam (Matteo Bettini, 2026).' },
     ],
   },
 
@@ -114,7 +112,7 @@ window.PROJECTS = {
       'img/ppv/ppv_3.jpg',
       'img/ppv/ppv_5.jpg',
       'img/ppv/w2.jpeg',
-      'img/ppv/w1.jpeg',
+      { src: 'img/ppv/w1.jpeg', caption: 'Exhbition view from "Always container, sometimes contained" at Oud House, Rotterdam (Matteo Bettini, 2025).' },
     ],
     // generated from content:
     body: '"Perfect-Perfect-View" is a site-specific installation on the street-facing window of the exhibition space Oud House in Rotterdam, made with a familiar yet overlooked material: masking tape. The work focuses on the gestures of covering, layering, measuring, and cutting. These actions result in a visual composition that suggests ambiguity: is the space under renovation? Decorated? Partially covered from view? Or used as an interface?\n\nThe work grew out of a personal fascination with the windows of Rotterdam West, which Matteo Bettini began photographing and collecting. There, tape often appears holding up a temporary cellophane curtain, binding a cracked pane, or simply left behind after renovation. In its humble material presence, tape speaks of urban transformation, conflict, and the temporariness of the housing system: a continuous process of holding space in place, provisionally.',
@@ -123,7 +121,7 @@ window.PROJECTS = {
       'img/ppv/ppv_3.jpg',
       'img/ppv/ppv_5.jpg',
       'img/ppv/w2.jpeg',
-      'img/ppv/w1.jpeg',
+      { src: 'img/ppv/w1.jpeg', caption: 'Exhbition view from "Always container, sometimes contained" at Oud House, Rotterdam (Matteo Bettini, 2025).' },
     ],
   },
 
@@ -136,7 +134,7 @@ window.PROJECTS = {
       'img/22x11x11/22_1.jpg',
       'img/22x11x11/22x11x11_6.jpg',
       'img/22x11x11/22x11x11_3.jpg',
-      'img/22x11x11/22x11x11_4.jpg',
+      { src: 'img/22x11x11/22x11x11_4.jpg', caption: 'Exhbition view from "Emergence" at Palazzo Bronzo, Genova. (Matteo Bettini and Sonia Górecka, 2024)' },
       { text: 'You can read more about the project <a href="https://22x11x11.info">here</a>.' },
     ],
     related: ['viewing-conditions'],
@@ -146,7 +144,7 @@ window.PROJECTS = {
       'img/22x11x11/22_1.jpg',
       'img/22x11x11/22x11x11_6.jpg',
       'img/22x11x11/22x11x11_3.jpg',
-      'img/22x11x11/22x11x11_4.jpg',
+      { src: 'img/22x11x11/22x11x11_4.jpg', caption: 'Exhbition view from "Emergence" at Palazzo Bronzo, Genova. (Matteo Bettini and Sonia Górecka, 2024)' },
     ],
   },
 
@@ -205,6 +203,7 @@ window.PROJECTS = {
 
   'gas-route': {
     title: 'The Gas Route',
+    subtitle: 'Buried pipes, inaccurate locations and temporary dreams',
     meta: ['2023–now'],
     content: [
       { text: 'A pipeline can move a country\'s energy for half a century and still go unseen. Eni\'s trans-European gas line is one such case: heavily publicised once, long since forgotten, yet never switched off. "The Gas Route" returns it to view by reading the story its own maps once told.' },
@@ -229,7 +228,8 @@ window.PROJECTS = {
   },
 
   'ilsignore': {
-    title: 'Il signore che viene da lontano: Moving through the immateriality of a continental infrastructure',
+    title: 'Il signore che viene da lontano',
+    subtitle: 'Moving through the immateriality of a continental infrastructure',
     meta: ['Dutch Design Week, Eindhoven', 'In collaboration with Simone Boninfante and Francesco Garavaglia', '2023'],
     content: [
       { text: 'Between Italy and the Netherlands lies an invisible path, traced by an underground pipeline buried in 1973 by the Italian energy company Eni to increase the import of natural gas into the national grid.\nStretching approximately nine hundred kilometres, this infrastructure was originally promoted and documented as a promise of clean and seemingly endless energy, intended to fuel Italian industry and everyday life, and to replace another fossil fuel: oil. More than fifty years after its construction, this immense object remains largely unnoticed, camouflaged by the landscape and marked only by yellow (and orange) ground poles and empty spaces. Its subtle presence and superhuman scale make it difficult to grasp, both physically and geographically.\n\nFollowing a year-long visual and cartographic research project, combining satellite imagery, archival photographs and corporate documents (see research of <a href="https://matteo-bettini.com/#gas-route">The Gas Route</a>), Matteo, with the precious support of the collective 4khd, traced the pipeline for thirteen days in April 2023, travelling by bikepacking and walk. An attempt to measure the out-of-scale dimensions of this infrastructure, follow the immateriality of its promises and retrace the long journey of gas.' },

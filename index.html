@@ -267,9 +267,8 @@
       padding-bottom:10%;
     }
     .side-title .side-subtitle {
-      display:block;
+      display:block;   /* its own line, but the same paragraph: no gap, same line height as the title */
       color:var(--ink-on-white-faint);
-      margin-top:0.4em;
     }
     /* meta (left) and body (right) sit side by side, aligned at the same top */
     .side-cols { display:flex; width:100%; align-items:flex-start; padding-bottom:6%; }   /* room between the text and the pictures below */
@@ -705,13 +704,17 @@
             <img src="img/agreat/Agreat_2.jpg" loading="lazy">
             <span class="caption">"A great place for a ride" (2023) </span>
           </div>
-          <div class="image-wrapper" data-device="desktop" data-project="fragments-democracy" data-first="no">
-            <img src="img/fragments-democracy/FragmentsofDemocracy_1_rotate.jpg" loading="lazy">
-            <span class="caption">"Fragments of Democracy I". Bundeskunsthalle, Bonn (2024) </span>
-          </div>
           <div class="image-wrapper" data-device="desktop" data-project="a-place" data-first="no">
             <img src="img/a-place/aplace_2.jpg" loading="lazy">
             <span class="caption">"A Place Without a Name". Metamorphic Zone (2023–now) </span>
+          </div>
+          <div class="image-wrapper" data-device="desktop" data-project="ilsignore">
+            <video class="crop-3-2" src="img/ilsignore/ilsignore_poles.mp4" poster="img/ilsignore/ilsignore_poles_poster.jpg" muted="" loop="" autoplay="" playsinline="" preload="auto"></video>
+            <span class="caption">"The Gas Route" (2023) </span>
+          </div>
+          <div class="image-wrapper" data-device="desktop" data-project="fragments-democracy" data-first="no">
+            <img src="img/fragments-democracy/FragmentsofDemocracy_1_rotate.jpg" loading="lazy">
+            <span class="caption">"Fragments of Democracy I". Bundeskunsthalle, Bonn (2024) </span>
           </div>
           <div class="image-wrapper" data-device="desktop" data-project="ima" data-first="no">
             <img src="img/ima/IMA-gaza_unused_1_rotate.jpg" loading="lazy">
@@ -721,13 +724,9 @@
             <img src="img/algo/AlgorithmicMemories_4.png" loading="lazy">
             <span class="caption">"Algorithmic Memories" (2021) </span>
           </div>
-          <div class="image-wrapper" data-device="desktop" data-project="ilsignore">
-            <video class="crop-3-2" src="img/ilsignore/ilsignore_poles.mp4" poster="img/ilsignore/ilsignore_poles_poster.jpg" muted="" loop="" autoplay="" playsinline="" preload="auto"></video>
-            <span class="caption">"The Gas Route" (2023) </span>
-          </div>
           <div class="image-wrapper" data-device="desktop">
-            <img src="img/Anti-NavigationTools_1.png" loading="lazy">
-            
+            <img src="img/Anti-NavigationTools_1_clean.png" loading="lazy">
+            <span class="caption">"Anti-Navigation Tools" (2021) </span>
           </div>
 
 <!--mobile-->

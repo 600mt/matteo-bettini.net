@@ -391,6 +391,7 @@ function toModel(projects) {
   return Object.entries(projects).map(([key, p]) => ({
     key,
     title: p.title || '',
+    subtitle: p.subtitle || '',
     meta: Array.isArray(p.meta) ? p.meta.slice() : [],
     blocks: toBlocks(p),
     related: Array.isArray(p.related) ? p.related.slice() : [],
@@ -510,6 +511,13 @@ function renderProject(p, idx) {
       p.title = inp.value;
       head.querySelector('.ttl').textContent = p.title || '(untitled)';
     });
+    return inp;
+  }));
+
+  // subtitle (optional: shown in grey under the title)
+  body.appendChild(field('Subtitle', '(optional, shown in grey under the title)', () => {
+    const inp = document.createElement('input'); inp.type='text'; inp.value=p.subtitle || '';
+    inp.addEventListener('input', () => { p.subtitle = inp.value; });
     return inp;
   }));
 
@@ -941,7 +949,7 @@ window.PROJECTS = {
 
     return (
 `  ${jsStr(p.key)}: {${p.hidden ? '\n    hidden: true,   // left out of the site, with its carousel pictures' : ''}
-    title: ${jsStr(p.title)},
+    title: ${jsStr(p.title)},${p.subtitle && p.subtitle.trim() ? '\n    subtitle: ' + jsStr(p.subtitle.trim()) + ',' : ''}
     meta: ${metaArr},
     content: ${contentBlock},${relatedLine}
     // generated from content:
@@ -1033,7 +1041,7 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
 document.getElementById('addProject').addEventListener('click', () => {
   let base = 'new-project', k = base, n = 1;
   while (model.some(m => m.key === k)) k = base + '-' + (++n);
-  const p = { key:k, title:'', meta:[], blocks:[], related:[], hidden:false };
+  const p = { key:k, title:'', subtitle:'', meta:[], blocks:[], related:[], hidden:false };
   model.unshift(p);
   openState[k] = true;
   render();
