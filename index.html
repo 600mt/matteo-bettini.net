@@ -1745,6 +1745,7 @@ function mShow(index) {
   mBg.style.backgroundImage = `url('${it.src}')`;
   mBg.style.transform = it.zoom !== 1 ? `scale(${it.zoom})` : '';
   mVideo(it.video);
+  mPreloadVideo(mItems[(mCurrent + 1) % mItems.length].video);   // the next picture's clip starts loading now
   if (it.project) prefetchProject(it.project);
   mFloatInk(it.src);
   mThumbEls.forEach((el, i) => el.classList.toggle('active', i === mCurrent));
@@ -1759,6 +1760,23 @@ function mShow(index) {
 // the one video element of the mobile picture: shown for a video picture,
 // taken away (and its download stopped) for a still one
 let mVid = null;
+// the clip of the picture coming next is fetched while the current one shows,
+// in a hidden video of its own, so it plays at once when its turn comes
+let mNext = null;
+function mPreloadVideo(src) {
+  if (NO_INLINE_VIDEO || !src || (mVid && mVid.getAttribute('src') === src)) return;
+  if (mNext && mNext.getAttribute('src') === src) return;
+  if (!mNext) {
+    mNext = document.createElement('video');
+    mNext.muted = true; mNext.loop = true; mNext.playsInline = true;
+    ['muted', 'loop', 'playsinline'].forEach(a => mNext.setAttribute(a, ''));
+    mNext.style.display = 'none';
+    mBg.appendChild(mNext);
+  }
+  mNext.preload = 'auto';
+  mNext.src = src;
+  mNext.load();
+}
 let mAnim = null;   // Firefox on iPhone: the clip as an animated picture (see NO_INLINE_VIDEO)
 function mVideo(src) {
   if (NO_INLINE_VIDEO) {
@@ -1774,6 +1792,11 @@ function mVideo(src) {
   if (!src) {
     if (mVid) { mVid.pause(); mVid.removeAttribute('src'); mVid.load(); mVid.remove(); mVid = null; }
     return;
+  }
+  if (mNext && mNext.getAttribute('src') === src) {   // loaded ahead (mPreloadVideo): use that one
+    if (mVid) { mVid.pause(); mVid.remove(); }
+    mVid = mNext; mNext = null;
+    mVid.style.display = '';
   }
   if (!mVid) {
     mVid = document.createElement('video');
