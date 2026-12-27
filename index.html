@@ -484,7 +484,8 @@
       background-size:cover; background-position:center; background-repeat:no-repeat;
     }
     /* a video picture: plays over its poster, cropped to fill the screen the same way */
-    #m-bg video, #m-bg img.m-anim {
+    #m-bg canvas.m-clip:not(.on) { visibility:hidden; }   /* until its first frame is drawn: the still shows behind it */
+    #m-bg video, #m-bg img.m-anim, #m-bg canvas.m-clip {
       position:absolute; inset:0; width:100%; height:100%;
       object-fit:cover; object-position:center; pointer-events:none;
     }
@@ -1775,8 +1776,20 @@ let mVid = null;
 // the clip of the picture coming next is fetched while the current one shows,
 // in a hidden video of its own, so it plays at once when its turn comes
 let mNext = null;
+function mAnimShow(src) {
+  if (!mAnim) { mAnim = document.createElement('img'); mAnim.className = 'm-anim'; mBg.appendChild(mAnim); }
+  if (mAnim.dataset.clip !== src) {
+    mAnim.dataset.clip = src;
+    mAnim.onerror = () => { mAnim.onerror = null; mAnim.src = posterOf(src); };
+    mAnim.src = animOf(src);
+  }
+}
 function mPreloadVideo(src) {
-  if (NO_INLINE_VIDEO && src) { const im = new Image(); im.src = animOf(src); return; }   // its animated picture, into the cache
+  if (NO_INLINE_VIDEO && src) {   // Firefox on iPhone: its clip for the canvas, or its animated picture
+    if (CANVAS_CLIPS) loadClip(clipOf(src)).catch(() => {});
+    else { const im = new Image(); im.src = animOf(src); }
+    return;
+  }
   if (NO_INLINE_VIDEO || !src || (mVid && mVid.getAttribute('src') === src)) return;
   if (mNext && mNext.getAttribute('src') === src) return;
   if (!mNext) {
@@ -1790,16 +1803,105 @@ function mPreloadVideo(src) {
   mNext.src = src;
   mNext.load();
 }
+/* ── VIDEO WITHOUT A <video>: FIREFOX ON IPHONE ─────────────────
+   That browser opens every <video> that plays in its own full-screen
+   player (NO_INLINE_VIDEO). So there the clip is decoded by the page itself
+   (WebCodecs) and drawn frame by frame on a <canvas>, 30 frames a second,
+   in a loop: no video element, so no player. The clip is <name>_clip.h264
+   next to the video: plain H.264 with no B-frames and an access-unit
+   delimiter before each frame, e.g.
+     ffmpeg -t 8 -i clip.mp4 -an -c:v libx264 -crf 24 -profile:v high -level 4.0
+            -pix_fmt yuv420p -bf 0 -g 30 -x264-params aud=1:slices=1 -f h264 clip_clip.h264
+   A browser without WebCodecs, or a clip without that file, falls back to
+   the animated picture (<name>_anim.webp), and then to the still. */
+const CANVAS_CLIPS = NO_INLINE_VIDEO && 'VideoDecoder' in window && 'EncodedVideoChunk' in window;
+const clipOf = src => src.replace(/\.[^.\/]+$/, '_clip.h264');
+const clipCache = new Map();   // url -> Promise of its frames, so a clip loaded ahead is not fetched twice
+function loadClip(url) {
+  if (!clipCache.has(url)) clipCache.set(url, fetch(url).then(r => {
+    if (!r.ok) throw new Error(r.status);
+    return r.arrayBuffer();
+  }).then(ab => {
+    const b = new Uint8Array(ab), frames = [];
+    let start = -1;
+    // each frame begins with an access-unit delimiter: 00 00 01 09 (or 00 00 00 01 09)
+    for (let i = 0; i + 3 < b.length; i++) {
+      if (b[i] === 0 && b[i + 1] === 0 && b[i + 2] === 1 && (b[i + 3] & 0x1f) === 9) {
+        const s0 = i > 0 && b[i - 1] === 0 ? i - 1 : i;
+        if (start >= 0) frames.push(b.subarray(start, s0));
+        start = s0; i += 3;
+      }
+    }
+    if (start >= 0) frames.push(b.subarray(start));
+    // a key frame holds a NAL unit of type 5 (IDR)
+    const key = f => { for (let i = 0; i + 3 < f.length; i++) if (f[i] === 0 && f[i + 1] === 0 && f[i + 2] === 1 && (f[i + 3] & 0x1f) === 5) return true; return false; };
+    if (!frames.length || !key(frames[0])) throw new Error('not a clip');
+    return frames.map(data => ({ data, key: key(data) }));
+  }).catch(e => { clipCache.delete(url); throw e; }));
+  return clipCache.get(url);
+}
+// plays the clip on the canvas until stop(); onFail() if it can't
+function playClip(url, canvas, onFail) {
+  let stopped = false, dec = null;
+  const shown = [];
+  const stop = () => {
+    stopped = true;
+    shown.splice(0).forEach(f => f.close());
+    if (dec && dec.state !== 'closed') try { dec.close(); } catch (_) {}
+  };
+  const fail = () => { if (!stopped) { stop(); onFail(); } };
+  loadClip(url).then(async frames => {
+    if (stopped) return;
+    const config = { codec: 'avc1.640028', optimizeForLatency: true };
+    const ok = await VideoDecoder.isConfigSupported(config).then(r => r.supported, () => false);
+    if (!ok || stopped) return ok ? null : fail();
+    dec = new VideoDecoder({ output: f => { if (stopped) f.close(); else shown.push(f); }, error: fail });
+    dec.configure(config);
+    const ctx = canvas.getContext('2d');
+    let next = 0, ts = 0, last = 0;
+    const tick = t => {
+      if (stopped) return;
+      requestAnimationFrame(tick);
+      // keep a few frames decoded ahead; after the last one, start over from the first (a key frame)
+      while (dec.decodeQueueSize < 3 && shown.length < 5) {
+        const f = frames[next];
+        dec.decode(new EncodedVideoChunk({ type: f.key ? 'key' : 'delta', timestamp: ts, data: f.data }));
+        ts += 33333; next = (next + 1) % frames.length;
+      }
+      if (shown.length && t - last >= 1000 / 30 - 4) {
+        const f = shown.shift();
+        if (canvas.width !== f.displayWidth) { canvas.width = f.displayWidth; canvas.height = f.displayHeight; }
+        ctx.drawImage(f, 0, 0);
+        f.close();
+        last = t;
+        canvas.classList.add('on');
+      }
+    };
+    requestAnimationFrame(tick);
+  }, fail);
+  return stop;
+}
+
 let mAnim = null;   // Firefox on iPhone: the clip as an animated picture (see NO_INLINE_VIDEO)
+let mCanvas2 = null, mStopClip = null;   // … or drawn on a canvas (CANVAS_CLIPS)
 function mVideo(src) {
   if (NO_INLINE_VIDEO) {
+    if (mCanvas2 && mCanvas2.dataset.clip !== src) { mStopClip(); mCanvas2.remove(); mCanvas2 = null; }
     if (!src) { if (mAnim) { mAnim.remove(); mAnim = null; } return; }
-    if (!mAnim) { mAnim = document.createElement('img'); mAnim.className = 'm-anim'; mBg.appendChild(mAnim); }
-    if (mAnim.dataset.clip !== src) {
-      mAnim.dataset.clip = src;
-      mAnim.onerror = () => { mAnim.onerror = null; mAnim.src = posterOf(src); };
-      mAnim.src = animOf(src);
+    if (CANVAS_CLIPS && !mAnim) {
+      if (mCanvas2) return;   // already playing this one
+      mCanvas2 = document.createElement('canvas');
+      mCanvas2.className = 'm-clip';
+      mCanvas2.dataset.clip = src;
+      mBg.appendChild(mCanvas2);
+      const c = mCanvas2;
+      mStopClip = playClip(clipOf(src), c, () => {   // no clip, or no decoder: the animated picture instead
+        if (mCanvas2 === c) { c.remove(); mCanvas2 = null; }
+        if (mItems[mCurrent] && mItems[mCurrent].video === src) mAnimShow(src);
+      });
+      return;
     }
+    mAnimShow(src);
     return;
   }
   if (!src) {
