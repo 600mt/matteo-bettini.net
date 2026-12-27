@@ -941,7 +941,9 @@ const IS_VIDEO = /\.(mp4|webm|mov)(\?|#|$)/i;   // project media that is a clip,
 const NO_INLINE_VIDEO = /FxiOS/.test(navigator.userAgent);
 const animOf   = src => src.replace(/\.[^.\/]+$/, '_anim.webp');
 const posterOf = src => src.replace(/\.[^.\/]+$/, '_poster.jpg');
-if (NO_INLINE_VIDEO) imageList.querySelectorAll('video').forEach(v => {
+// desktop carousel only: on phones the mobile carousel keeps the video's still as its
+// thumbnail and shows the animated picture itself (see mVideo)
+if (NO_INLINE_VIDEO && !isMobile) imageList.querySelectorAll('video').forEach(v => {
   const src = v.getAttribute('src'), img = document.createElement('img');
   img.className = v.className;
   img.addEventListener('error', () => { if (!img.src.endsWith('_poster.jpg')) img.src = v.getAttribute('poster') || posterOf(src); }, { once: true });
@@ -1764,6 +1766,7 @@ let mVid = null;
 // in a hidden video of its own, so it plays at once when its turn comes
 let mNext = null;
 function mPreloadVideo(src) {
+  if (NO_INLINE_VIDEO && src) { const im = new Image(); im.src = animOf(src); return; }   // its animated picture, into the cache
   if (NO_INLINE_VIDEO || !src || (mVid && mVid.getAttribute('src') === src)) return;
   if (mNext && mNext.getAttribute('src') === src) return;
   if (!mNext) {
