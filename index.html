@@ -396,6 +396,10 @@
          panel. */
       .carousel-cap { display:none; }
       #bottom-shade { display:none; }
+      body.m-shade #bottom-shade {   /* only behind the footer over a very light picture (M_SHADE_LUM) */
+        display:block; height:130px;
+        background:linear-gradient(to top, rgba(0,0,0,.42), rgba(0,0,0,.28) 35%, rgba(0,0,0,0));
+      }
       #archive-float {
         right:auto; left:calc(14px + env(safe-area-inset-left, 0px));   /* mobile: the bottom left corner, on the side */
         transform:rotate(5deg); transform-origin:left bottom;   /* tilted right, like the name on desktop (.foot-name) */
@@ -559,7 +563,7 @@
       color:inherit;
     }
     .arch-group > span { display:block; margin-bottom:1.15em; }   /* the heading, then a blank line */
-    .by-type .arch-group > span { letter-spacing:0.2em; color:var(--ink-on-white-faint); }   /* the type names, spaced out, in the light grey of the closing lines */
+    .by-type .arch-group > span { color:var(--ink-on-white-faint); }   /* the type names, in the light grey of the closing lines */
     /* year view: the year sits once in its own column on the left, level
        with the first of its entries; the entries are title | details */
     .by-year .arch-group { display:grid; grid-template-columns:3.6em minmax(0, 1fr); column-gap:1.5em; }
@@ -941,6 +945,11 @@ const IS_VIDEO = /\.(mp4|webm|mov)(\?|#|$)/i;   // project media that is a clip,
 const NO_INLINE_VIDEO = /FxiOS/.test(navigator.userAgent);
 const animOf   = src => src.replace(/\.[^.\/]+$/, '_anim.webp');
 const posterOf = src => src.replace(/\.[^.\/]+$/, '_poster.jpg');
+// phones never show the desktop pictures: their videos must not play there
+// (hidden, they would still download, and Firefox on iPhone would open its player)
+if (isMobile) imageList.querySelectorAll('.image-wrapper[data-device="desktop"] video').forEach(v => {
+  v.autoplay = false; v.removeAttribute('autoplay'); v.pause(); v.removeAttribute('src'); v.load();
+});
 // desktop carousel only: on phones the mobile carousel keeps the video's still as its
 // thumbnail and shows the animated picture itself (see mVideo)
 if (NO_INLINE_VIDEO && !isMobile) imageList.querySelectorAll('video').forEach(v => {
@@ -1812,14 +1821,17 @@ function mVideo(src) {
   mVid.play().catch(() => {});
 }
 
-/* "Archive and Info" turns black when the picture behind it is light
-   (from index-static.html's footer colour): the average brightness of
-   the part of the picture under the button decides. Worked out once per picture. */
+/* "Archive and Info" stays white. Over a very light picture a soft dark
+   shade comes up behind it (#bottom-shade, as on desktop): the average
+   brightness of the part of the picture under the button decides
+   (M_SHADE_LUM, 0-255). Worked out once per picture. */
+const M_SHADE_LUM = 220;   // today only the DAE Catalogue picture is this light
 const mFloat = document.getElementById('archive-float');
-const mInk = new Map();   // src -> '#000' or '' (the usual ink)
+const mInk = new Map();   // src -> its brightness under the button
 const mCanvas = document.createElement('canvas');
 function mFloatInk(src) {
-  if (mInk.has(src)) { mFloat.style.color = mInk.get(src); return; }
+  const apply = lum => document.body.classList.toggle('m-shade', lum > M_SHADE_LUM);
+  if (mInk.has(src)) { apply(mInk.get(src)); return; }
   const img = new Image();
   img.onload = () => {
     const sw = img.naturalWidth, sh = img.naturalHeight;
@@ -1831,18 +1843,17 @@ function mFloatInk(src) {
     const r = mFloat.getBoundingClientRect();
     const x = Math.max(0, r.left - 20), y = Math.max(0, r.top - 10);
     const w = Math.min(vw, r.right + 20) - x, h = Math.min(vh, r.bottom + 10) - y;
-    let ink = '';
+    let lum = 0;
     try {
       mCanvas.width = 32; mCanvas.height = 8;
       const ctx = mCanvas.getContext('2d');
       ctx.drawImage(img, (x + ox) / scale, (y + oy) / scale, w / scale, h / scale, 0, 0, 32, 8);
       const d = ctx.getImageData(0, 0, 32, 8).data;
-      let lum = 0;
       for (let i = 0; i < d.length; i += 4) lum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      if (lum / (d.length / 4) > 140) ink = '#000';
+      lum /= d.length / 4;
     } catch (e) {}
-    mInk.set(src, ink);
-    if (mItems[mCurrent] && mItems[mCurrent].src === src) mFloat.style.color = ink;
+    mInk.set(src, lum);
+    if (mItems[mCurrent] && mItems[mCurrent].src === src) apply(lum);
   };
   img.src = src;
 }
