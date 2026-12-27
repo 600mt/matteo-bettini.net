@@ -942,9 +942,8 @@ const IS_VIDEO = /\.(mp4|webm|mov)(\?|#|$)/i;   // project media that is a clip,
 // started: each clip shows as an animated picture instead, <name>_anim.webp next
 // to it (made from the clip; it loops silently like a gif), or else its still
 // <name>_poster.jpg.
-// test switch: matteo-bettini.com/?video plays the real videos on Firefox on iPhone too,
-// to check whether that browser still needs the animated pictures
-const NO_INLINE_VIDEO = /FxiOS/.test(navigator.userAgent) && !new URLSearchParams(location.search).has('video');
+// (checked again on a real iPhone, December 2026: still the case)
+const NO_INLINE_VIDEO = /FxiOS/.test(navigator.userAgent);
 const animOf   = src => src.replace(/\.[^.\/]+$/, '_anim.webp');
 const posterOf = src => src.replace(/\.[^.\/]+$/, '_poster.jpg');
 // phones never show the desktop pictures: their videos must not play there
