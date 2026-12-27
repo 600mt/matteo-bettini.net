@@ -1825,7 +1825,7 @@ function mVideo(src) {
    shade comes up behind it (#bottom-shade, as on desktop): the average
    brightness of the part of the picture under the button decides
    (M_SHADE_LUM, 0-255). Worked out once per picture. */
-const M_SHADE_LUM = 220;   // today only the DAE Catalogue picture is this light
+const M_SHADE_LUM = 180;   // today: DAE Catalogue (248) and the white Gas Route picture (191); the next lightest is 166
 const mFloat = document.getElementById('archive-float');
 const mInk = new Map();   // src -> its brightness under the button
 const mCanvas = document.createElement('canvas');
